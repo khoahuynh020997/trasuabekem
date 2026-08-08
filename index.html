@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>TRÀ SỮA BÉ KEM</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ios: {
+                            bg: '#F2F2F7',
+                            card: '#FFFFFF',
+                            pink: '#FF2D55',
+                            pinklight: '#FFE5EA',
+                            dark: '#1C1C1E',
+                            gray: '#8E8E93',
+                            lightgray: '#E5E5EA'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* CSS Tinh gọn tối ưu trải nghiệm iOS */
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #F2F2F7;
+            color: #1C1C1E;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            touch-action: manipulation;
+        }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .ios-active:active { transform: scale(0.95); transition: transform 0.1s ease; }
+        .ios-blur { backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+        .safe-pb { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
+        @keyframes scaleUp {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .animate-scale-up {
+            animation: scaleUp 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20">
+
+    <!-- HEADER iOS TOÀN HỆ THỐNG -->
+    <header class="sticky top-0 z-30 bg-white/80 ios-blur border-b border-gray-200/60 pt-2 pb-3 px-4">
+        <div class="max-w-md mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <!-- LOGO LY TRÀ SỮA DỄ THƯƠNG -->
+                <div class="w-10 h-10 rounded-2xl bg-ios-pinklight text-ios-pink font-extrabold text-2xl flex items-center justify-center shadow-sm border border-pink-200 shrink-0">
+                    🧋
+                </div>
+                <div>
+                    <!-- TÊN APP: TRÀ SỮA BÉ KEM -->
+                    <h1 class="font-extrabold text-base leading-tight text-ios-dark flex items-center gap-1.5">
+                        TRÀ SỮA BÉ KEM
+                        <span class="bg-ios-pinklight text-ios-pink text-[10px] px-2 py-0.5 rounded-full font-bold">An Giang</span>
+                    </h1>
+                    <p class="text-[11px] text-ios-gray flex items-center gap-1">
+                        <i class="fa-solid fa-phone text-ios-pink text-[10px]"></i> 0825.778.726 • Cầu Sóc Chét
+                    </p>
+                </div>
+            </div>
+
+            <!-- Nút chuyển đổi giao diện Khách / Quản lý -->
+            <button onclick="switchTab()" id="btn-tab-switch" class="ios-active bg-ios-lightgray text-ios-dark font-bold text-xs px-3 py-1.5 rounded-full flex items-center gap-1">
+                <i class="fa-solid fa-chart-pie text-ios-pink"></i> <span id="switch-text">Quản Lý</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MÀN HÌNH 1: ĐẶT HÀNG (MENU) -->
+    <main id="view-order" class="max-w-md mx-auto px-4 pt-3 flex-1 w-full">
+        <!-- BANNER BÁN HÀNG -->
+        <div class="bg-gradient-to-r from-rose-500 to-pink-400 rounded-2xl p-4 text-white shadow-sm mb-3 relative overflow-hidden">
+            <div class="relative z-10">
+                <h2 class="font-extrabold text-xl mt-1">Trà Sữa & Trà Trái Cây</h2>
+                <p class="text-xs text-white/90">Giao nhanh khu vực Cầu Sóc Chét, Nhơn Mỹ</p>
+            </div>
+            <i class="fa-solid fa-glass-water text-white/20 text-7xl absolute -right-2 -bottom-2"></i>
+        </div>
+
+        <!-- LỌC DANH MỤC -->
+        <div class="flex gap-1.5 overflow-x-auto hide-scrollbar py-1 mb-3 -mx-4 px-4">
+            <button onclick="filterCategory('all', this)" class="cat-btn bg-ios-dark text-white font-bold text-xs px-3.5 py-1.5 rounded-full whitespace-nowrap shadow-sm">Tất Cả Món</button>
+            <button onclick="filterCategory('trasua', this)" class="cat-btn bg-white text-ios-gray border border-gray-200 font-medium text-xs px-3.5 py-1.5 rounded-full whitespace-nowrap">🧋 Trà Sữa</button>
+            <button onclick="filterCategory('tra-trai-cay', this)" class="cat-btn bg-white text-ios-gray border border-gray-200 font-medium text-xs px-3.5 py-1.5 rounded-full whitespace-nowrap">🍹 Trà Trái Cây</button>
+            <button onclick="filterCategory('nuoc-ngot', this)" class="cat-btn bg-white text-ios-gray border border-gray-200 font-medium text-xs px-3.5 py-1.5 rounded-full whitespace-nowrap">🥤 Nước Đóng Chai</button>
+        </div>
+
+        <!-- DANH SÁCH MÓN -->
+        <div id="product-list" class="grid grid-cols-2 gap-2.5 mb-6">
+            <!-- Render bằng JavaScript -->
+        </div>
+    </main>
+
+    <!-- MÀN HÌNH 2: BÁO CÁO & LỊCH SỬ ĐƠN HÀNG (QUẢN LÝ) -->
+    <main id="view-admin" class="max-w-md mx-auto px-4 pt-3 flex-1 w-full hidden">
+        
+        <!-- BỘ LỌC DOANH SỐ -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 mb-4">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-bold text-sm text-ios-dark flex items-center gap-1.5">
+                    <i class="fa-solid fa-chart-line text-ios-pink"></i> Báo Cáo Doanh Số
+                </h2>
+                <!-- Selector thời gian -->
+                <select id="sales-filter" onchange="renderSalesReports()" class="bg-ios-bg text-ios-dark font-bold text-xs px-3 py-1.5 rounded-xl border-none outline-none cursor-pointer">
+                    <option value="today">Hôm Nay</option>
+                    <option value="month">Tháng Này</option>
+                    <option value="year">Năm Nay</option>
+                    <option value="all">Tất Cả</option>
+                </select>
+            </div>
+
+            <!-- THỐNG KÊ CHI TIẾT -->
+            <div class="grid grid-cols-3 gap-2">
+                <div class="bg-pink-50 p-2.5 rounded-xl text-center border border-pink-100">
+                    <div class="text-[10px] font-bold text-ios-pink uppercase">Doanh Thu</div>
+                    <div id="stat-revenue" class="font-extrabold text-sm text-ios-dark mt-0.5">0đ</div>
+                </div>
+                <div class="bg-blue-50 p-2.5 rounded-xl text-center border border-blue-100">
+                    <div class="text-[10px] font-bold text-blue-600 uppercase">Tổng Đơn</div>
+                    <div id="stat-orders" class="font-extrabold text-sm text-ios-dark mt-0.5">0</div>
+                </div>
+                <div class="bg-amber-50 p-2.5 rounded-xl text-center border border-amber-100">
+                    <div class="text-[10px] font-bold text-amber-600 uppercase">Số Ly Bán</div>
+                    <div id="stat-items" class="font-extrabold text-sm text-ios-dark mt-0.5">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DANH SÁCH LỊCH SỬ ĐƠN HÀNG -->
+        <div class="space-y-2 mb-6">
+            <div class="flex items-center justify-between px-1">
+                <h3 class="font-bold text-xs uppercase tracking-wider text-ios-gray">Lịch Sử Đơn Hàng</h3>
+                <button onclick="openClearAllModal()" class="text-[11px] text-red-500 font-semibold hover:underline">Xóa tất cả</button>
+            </div>
+            
+            <div id="order-history-list" class="space-y-2">
+                <!-- Render Javascript -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- BẢN QUYỀN VÀ HỖ TRỢ KĨ THUẬT (FOOTER) -->
+    <footer class="max-w-md mx-auto w-full px-4 text-center mt-auto py-4 border-t border-gray-200/50">
+        <p class="text-xs font-semibold text-ios-dark">Phát Triển bởi KHOA HOA KỲ</p>
+        <p class="text-[11px] text-ios-gray mt-0.5 flex items-center justify-center gap-1">
+            Hỗ trợ: <a href="tel:0845325488" class="font-bold text-ios-pink hover:underline">0845.325.488</a>
+        </p>
+    </footer>
+
+    <!-- BAR GIỎ HÀNG NỔI iOS -->
+    <div id="cart-bar" class="fixed bottom-3 left-0 right-0 z-30 px-4 hidden">
+        <div class="max-w-md mx-auto bg-ios-dark/95 text-white ios-blur p-3 rounded-2xl shadow-xl flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="openCartModal()">
+                <div class="relative bg-ios-pink w-10 h-10 rounded-xl flex items-center justify-center font-bold text-lg">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span id="cart-badge" class="absolute -top-1.5 -right-1.5 bg-yellow-400 text-ios-dark text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center">0</span>
+                </div>
+                <div>
+                    <div class="text-[10px] text-gray-400">Tổng thanh toán</div>
+                    <div id="cart-total-bar" class="font-extrabold text-white text-base">0đ</div>
+                </div>
+            </div>
+            <button onclick="openCartModal()" class="ios-active bg-ios-pink hover:bg-rose-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow">
+                Xem Đơn <i class="fa-solid fa-chevron-right text-[10px] ml-1"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL 1: TÙY CHỌN LY TRÀ -->
+    <div id="product-modal" class="fixed inset-0 z-50 bg-black/50 ios-blur hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            
+            <div class="p-4 border-b border-gray-100 flex items-center justify-between bg-ios-bg">
+                <div class="flex items-center gap-3">
+                    <span id="modal-img-icon" class="text-3xl">🧋</span>
+                    <div>
+                        <h3 id="modal-product-name" class="font-bold text-base text-ios-dark">Tên món</h3>
+                        <div class="flex items-center gap-1">
+                            <span class="text-xs text-ios-gray">Giá chuẩn:</span>
+                            <span id="modal-product-price" class="text-ios-pink font-extrabold text-xs">15.000đ</span>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="closeProductModal()" class="w-7 h-7 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center text-xs">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-4 space-y-3.5 overflow-y-auto flex-1 text-xs">
+                
+                <!-- CHỈNH SỬA GIÁ TIỀN TRỰC TIẾP (CÓ ĐỊNH DẠNG HÀNG NGHÌN DẠNG 15.000) -->
+                <div class="bg-pink-50/70 p-2.5 rounded-2xl border border-pink-100">
+                    <label class="font-bold text-ios-pink block text-[10px] uppercase mb-1">
+                        <i class="fa-solid fa-pen-to-square mr-1"></i> Giá Bán Tùy Chỉnh (Bấm để sửa):
+                    </label>
+                    <div class="flex items-center gap-1.5">
+                        <input type="text" id="custom-price-input" oninput="handleCustomPriceInput(this)" class="w-full bg-white p-2 rounded-xl border border-pink-200 font-extrabold text-ios-dark text-sm outline-none focus:border-ios-pink" placeholder="15.000">
+                        <span class="font-bold text-ios-dark">đ</span>
+                    </div>
+                </div>
+
+                <!-- Chọn Đường -->
+                <div id="sugar-container">
+                    <label class="font-bold text-ios-gray uppercase block mb-1.5 text-[10px]">Đường</label>
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="sugar" value="100% Đường" class="peer hidden" checked>
+                            <div class="p-2 text-center rounded-xl border border-gray-200 peer-checked:border-ios-pink peer-checked:bg-pink-50 peer-checked:text-ios-pink font-semibold">100%</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="sugar" value="70% Đường" class="peer hidden">
+                            <div class="p-2 text-center rounded-lg border border-gray-200 peer-checked:border-ios-pink peer-checked:bg-pink-50 peer-checked:text-ios-pink font-semibold">70%</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="sugar" value="50% Đường" class="peer hidden">
+                            <div class="p-2 text-center rounded-lg border border-gray-200 peer-checked:border-ios-pink peer-checked:bg-pink-50 peer-checked:text-ios-pink font-semibold">50%</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="sugar" value="0% Đường" class="peer hidden">
+                            <div class="p-2 text-center rounded-lg border border-gray-200 peer-checked:border-ios-pink peer-checked:bg-pink-50 peer-checked:text-ios-pink font-semibold">0%</div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Chọn Đá -->
+                <div id="ice-container">
+                    <label class="font-bold text-ios-gray uppercase block mb-1.5 text-[10px]">Đá</label>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="ice" value="100% Đá" class="peer hidden" checked>
+                            <div class="p-2 text-center rounded-xl border border-gray-200 peer-checked:border-ios-pink peer-checked:bg-pink-50 peer-checked:text-ios-pink font-semibold">100% Đá</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="ice" value="50% Đá" class="peer hidden">
+                            <div class="p-2 text-center rounded-xl border border-gray-200 peer-checked:border-ios-pink peer-checked:bg-pink-50 peer-checked:text-ios-pink font-semibold">50% Đá</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="ice" value="Không Đá" class="peer hidden">
+                            <div class="p-2 text-center rounded-xl border border-gray-200 peer-checked:border-ios-pink peer-checked:bg-pink-50 peer-checked:text-ios-pink font-semibold">Không Đá</div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Topping -->
+                <div id="topping-container">
+                    <label class="font-bold text-ios-gray uppercase block mb-1.5 text-[10px]">Topping Thêm (+5K)</label>
+                    <div class="space-y-1.5">
+                        <label class="flex items-center justify-between p-2 rounded-xl border border-gray-100 bg-ios-bg cursor-pointer">
+                            <span class="font-medium">Trân Châu Đen</span>
+                            <input type="checkbox" name="topping" value="Trân Châu Đen" data-price="5000" class="rounded text-ios-pink focus:ring-0">
+                        </label>
+                        <label class="flex items-center justify-between p-2 rounded-xl border border-gray-100 bg-ios-bg cursor-pointer">
+                            <span class="font-medium">Trân Châu Trắng</span>
+                            <input type="checkbox" name="topping" value="Trân Châu Trắng" data-price="5000" class="rounded text-ios-pink focus:ring-0">
+                        </label>
+                        <label class="flex items-center justify-between p-2 rounded-xl border border-gray-100 bg-ios-bg cursor-pointer">
+                            <span class="font-medium">Thạch Phô Mai</span>
+                            <input type="checkbox" name="topping" value="Thạch Phô Mai" data-price="5000" class="rounded text-ios-pink focus:ring-0">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Số lượng -->
+                <div class="flex items-center justify-between pt-2 border-t border-gray-100">
+                    <span class="font-bold text-ios-dark">Số lượng:</span>
+                    <div class="flex items-center gap-3 bg-ios-bg p-1 rounded-xl">
+                        <button onclick="changeModalQty(-1)" class="w-7 h-7 bg-white rounded-lg font-bold shadow-sm">-</button>
+                        <span id="modal-qty" class="font-bold text-sm min-w-[16px] text-center">1</span>
+                        <button onclick="changeModalQty(1)" class="w-7 h-7 bg-white rounded-lg font-bold shadow-sm">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-3.5 border-t border-gray-100 safe-pb">
+                <button onclick="confirmAddToCart()" class="ios-active w-full bg-ios-pink text-white font-bold py-3 rounded-2xl shadow-md flex items-center justify-between px-4 text-xs">
+                    <span>Thêm Vào Giỏ</span>
+                    <span id="modal-total-btn" class="bg-white/20 px-2 py-0.5 rounded-md">15.000đ</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: GIỎ HÀNG & NHẬP ĐƠN -->
+    <div id="cart-modal" class="fixed inset-0 z-50 bg-black/50 ios-blur hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            
+            <div class="p-3.5 border-b border-gray-100 flex items-center justify-between bg-ios-bg">
+                <h3 class="font-bold text-sm text-ios-dark flex items-center gap-1.5">
+                    <i class="fa-solid fa-receipt text-ios-pink"></i> Chi Tiết Đơn Hàng
+                </h3>
+                <button onclick="closeCartModal()" class="w-7 h-7 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center text-xs">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-4 overflow-y-auto flex-1 space-y-3.5 text-xs">
+                <!-- Danh sách món -->
+                <div id="cart-items-list" class="space-y-2"></div>
+
+                <!-- THÔNG TIN ĐƠN -->
+                <div class="border-t border-gray-100 pt-3 space-y-2">
+                    <div>
+                        <label class="font-bold text-ios-gray block text-[10px] uppercase mb-1">Tên Khách Hàng</label>
+                        <input type="text" id="cust-name" value="Khách lẻ" class="w-full bg-ios-bg p-2.5 rounded-xl border-none outline-none font-semibold text-ios-dark">
+                    </div>
+                    <div>
+                        <label class="font-bold text-ios-gray block text-[10px] uppercase mb-1">Số Điện Thoại (Tùy chọn)</label>
+                        <input type="tel" id="cust-phone" placeholder="Nhập SĐT nếu cần" class="w-full bg-ios-bg p-2.5 rounded-xl border-none outline-none text-ios-dark">
+                    </div>
+                    <div>
+                        <label class="font-bold text-ios-gray block text-[10px] uppercase mb-1">Hình Thức Nhận</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="setOrderType('takeaway')" id="btn-type-takeaway" class="py-2 rounded-xl font-bold border border-ios-pink bg-pink-50 text-ios-pink">Mang Đi / Tại Quán</button>
+                            <button onclick="setOrderType('delivery')" id="btn-type-delivery" class="py-2 rounded-xl font-bold border border-gray-200 text-ios-gray">Giao Tận Nơi (+10K)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tổng tiền -->
+                <div class="bg-ios-bg p-3 rounded-2xl space-y-1">
+                    <div class="flex justify-between text-ios-gray">
+                        <span>Tạm tính:</span>
+                        <span id="summary-subtotal" class="font-bold text-ios-dark">0đ</span>
+                    </div>
+                    <div class="flex justify-between text-ios-gray">
+                        <span>Phí ship:</span>
+                        <span id="summary-ship" class="font-bold text-ios-dark">0đ</span>
+                    </div>
+                    <div class="flex justify-between border-t border-gray-200/80 pt-1.5 text-sm font-extrabold text-ios-dark">
+                        <span>Tổng Cộng:</span>
+                        <span id="summary-total" class="text-ios-pink">0đ</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-3.5 border-t border-gray-100 safe-pb">
+                <button onclick="completeOrder()" class="ios-active w-full bg-ios-pink text-white font-bold py-3 rounded-2xl shadow-md text-center text-xs">
+                    ✓ HOÀN TẤT & LƯU ĐƠN
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: XÁC NHẬN XÓA 1 ĐƠN HÀNG -->
+    <div id="confirm-delete-modal" class="fixed inset-0 z-50 bg-black/50 ios-blur hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xs rounded-3xl p-5 text-center shadow-2xl animate-scale-up">
+            <div class="w-12 h-12 rounded-full bg-red-100 text-red-500 flex items-center justify-center text-xl mx-auto mb-3">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 class="font-bold text-base text-ios-dark mb-1">Xác Nhận Xóa Đơn</h3>
+            <p id="delete-confirm-text" class="text-xs text-ios-gray mb-4">Bạn có chắc chắn muốn xóa đơn hàng này khỏi lịch sử không?</p>
+            
+            <div class="grid grid-cols-2 gap-2 text-xs">
+                <button onclick="closeDeleteModal()" class="py-2.5 rounded-xl bg-ios-bg text-ios-dark font-bold hover:bg-gray-200">
+                    Hủy Bỏ
+                </button>
+                <button id="btn-confirm-delete" onclick="executeDeleteOrder()" class="py-2.5 rounded-xl bg-red-500 text-white font-bold hover:bg-red-600 shadow-sm">
+                    Xóa Đơn
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: XÁC NHẬN XÓA TẤT CẢ LỊCH SỬ ĐƠN HÀNG -->
+    <div id="confirm-clear-all-modal" class="fixed inset-0 z-50 bg-black/50 ios-blur hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xs rounded-3xl p-5 text-center shadow-2xl animate-scale-up">
+            <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-xl mx-auto mb-3">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="font-bold text-base text-ios-dark mb-1">Xóa Tất Cả Đơn Hàng?</h3>
+            <p class="text-xs text-ios-gray mb-4">Hành động này sẽ xóa toàn bộ lịch sử đơn hàng và làm mới doanh số. Bạn không thể hoàn tác!</p>
+            
+            <div class="grid grid-cols-2 gap-2 text-xs">
+                <button onclick="closeClearAllModal()" class="py-2.5 rounded-xl bg-ios-bg text-ios-dark font-bold hover:bg-gray-200">
+                    Hủy Bỏ
+                </button>
+                <button onclick="executeClearAllHistory()" class="py-2.5 rounded-xl bg-red-600 text-white font-bold hover:bg-red-700 shadow-sm">
+                    Xóa Tất Cả
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 5: CHỈNH SỬA ĐƠN HÀNG ĐÃ LƯU -->
+    <div id="edit-order-modal" class="fixed inset-0 z-50 bg-black/50 ios-blur hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-3.5 border-b border-gray-100 flex items-center justify-between bg-ios-bg">
+                <h3 class="font-bold text-sm text-ios-dark flex items-center gap-1.5">
+                    <i class="fa-solid fa-pen-to-square text-ios-pink"></i> Sửa Đơn Hàng <span id="edit-order-id" class="text-ios-pink">#BK000</span>
+                </h3>
+                <button onclick="closeEditOrderModal()" class="w-7 h-7 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center text-xs">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-4 space-y-3 text-xs overflow-y-auto flex-1">
+                <div>
+                    <label class="font-bold text-ios-gray block text-[10px] uppercase mb-1">Tên Khách Hàng</label>
+                    <input type="text" id="edit-cust-name" class="w-full bg-ios-bg p-2.5 rounded-xl border-none outline-none font-semibold text-ios-dark">
+                </div>
+                <div>
+                    <label class="font-bold text-ios-gray block text-[10px] uppercase mb-1">Số Điện Thoại</label>
+                    <input type="tel" id="edit-cust-phone" class="w-full bg-ios-bg p-2.5 rounded-xl border-none outline-none text-ios-dark">
+                </div>
+                <div>
+                    <label class="font-bold text-ios-gray block text-[10px] uppercase mb-1">Tổng Số Tiền Đơn Hàng (đ)</label>
+                    <input type="text" id="edit-order-total" oninput="handleCustomPriceInput(this)" class="w-full bg-ios-bg p-2.5 rounded-xl border-none outline-none font-extrabold text-ios-pink text-sm">
+                </div>
+            </div>
+
+            <div class="p-3.5 border-t border-gray-100 safe-pb">
+                <button onclick="saveEditedOrder()" class="ios-active w-full bg-ios-pink text-white font-bold py-3 rounded-2xl shadow-md text-center text-xs">
+                    ✓ LƯU THAY ĐỔI
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        const products = [
+            { id: 'ts1', name: 'Trà Sữa Truyền Thống', category: 'trasua', price: 15000, icon: '🧋', bg: 'bg-amber-100/70', isHasCustom: true },
+            { id: 'ts2', name: 'Trà Sữa Thái Xanh', category: 'trasua', price: 15000, icon: '🧋', bg: 'bg-emerald-100/70', isHasCustom: true },
+            { id: 'ts3', name: 'Trà Sữa Thái Đỏ', category: 'trasua', price: 15000, icon: '🧋', bg: 'bg-orange-100/70', isHasCustom: true },
+            { id: 'ts4', name: 'Trà Sữa Đường Đen', category: 'trasua', price: 15000, icon: '🧋', bg: 'bg-amber-200/60', isHasCustom: true },
+            { id: 'ts5', name: 'Sâm Dứa Sữa', category: 'trasua', price: 15000, icon: '🥛', bg: 'bg-teal-100/60', isHasCustom: true },
+            { id: 'tc1', name: 'Trà Dâu Tươi', category: 'tra-trai-cay', price: 15000, icon: '🍓', bg: 'bg-rose-100/70', isHasCustom: true },
+            { id: 'tc2', name: 'Trà Dưa Lưới', category: 'tra-trai-cay', price: 15000, icon: '🍈', bg: 'bg-green-100/70', isHasCustom: true },
+            { id: 'tc3', name: 'Trà Đào Thanh Mát', category: 'tra-trai-cay', price: 15000, icon: '🍑', bg: 'bg-amber-100/80', isHasCustom: true },
+            { id: 'tc4', name: 'Trà Việt Quất', category: 'tra-trai-cay', price: 15000, icon: '🫐', bg: 'bg-purple-100/70', isHasCustom: true },
+            { id: 'tc5', name: 'Hồng Trà', category: 'tra-trai-cay', price: 15000, icon: '🍵', bg: 'bg-yellow-100/70', isHasCustom: true },
+            { id: 'tc6', name: 'Trà Tắc Xanh', category: 'tra-trai-cay', price: 15000, icon: '🍋', bg: 'bg-lime-100/70', isHasCustom: true },
+            { id: 'ng1', name: 'Sting Dâu / Vàng', category: 'nuoc-ngot', price: 15000, icon: '🥤', bg: 'bg-red-100/70', isHasCustom: false },
+            { id: 'ng2', name: 'Trà Ô Long TEA+', category: 'nuoc-ngot', price: 15000, icon: '🥤', bg: 'bg-green-100/60', isHasCustom: false },
+            { id: 'ng3', name: 'Trà C2 Chanh / Tắc', category: 'nuoc-ngot', price: 15000, icon: '🥤', bg: 'bg-yellow-100/60', isHasCustom: false },
+            { id: 'ng4', name: 'Trà Xanh Không Độ', category: 'nuoc-ngot', price: 15000, icon: '🥤', bg: 'bg-emerald-100/60', isHasCustom: false }
+        ];
+
+        let cart = [];
+        let orderHistory = JSON.parse(localStorage.getItem('bekem_orders') || '[]');
+        let selectedProduct = null;
+        let modalQty = 1;
+        let orderType = 'takeaway';
+        let currentTab = 'order';
+        let orderToDeleteId = null;
+        let orderToEditId = null;
+
+        window.onload = function() {
+            renderProducts('all');
+            renderSalesReports();
+        };
+
+        // HÀM ĐỊNH DẠNG SỐ CÓ DẤU CHẤM HÀNG NGHÌN (VD: 15000 -> 15.000)
+        function formatNumberWithDots(val) {
+            if (!val) return '';
+            // Bỏ tất cả ký tự không phải số
+            const cleanNum = val.toString().replace(/\D/g, '');
+            if (!cleanNum) return '';
+            return parseInt(cleanNum, 10).toLocaleString('vi-VN');
+        }
+
+        // LẤY GIÁ TRỊ SỐ NGUYÊN TỪ CHUỖI ĐÃ ĐỊNH DẠNG (VD: "15.000" -> 15000)
+        function parseFormattedNumber(val) {
+            if (!val) return 0;
+            const cleanNum = val.toString().replace(/\D/g, '');
+            return parseInt(cleanNum, 10) || 0;
+        }
+
+        // XỬ LÝ KHI NGƯỜI DÙNG GÕ VÀO Ô NHẬP GIÁ TIỀN
+        function handleCustomPriceInput(inputEl) {
+            const rawVal = inputEl.value;
+            const numericVal = parseFormattedNumber(rawVal);
+            inputEl.value = numericVal > 0 ? formatNumberWithDots(numericVal) : '';
+            updateModalTotal();
+        }
+
+        function switchTab() {
+            const viewOrder = document.getElementById('view-order');
+            const viewAdmin = document.getElementById('view-admin');
+            const switchText = document.getElementById('switch-text');
+
+            if (currentTab === 'order') {
+                currentTab = 'admin';
+                viewOrder.classList.add('hidden');
+                viewAdmin.classList.remove('hidden');
+                switchText.innerText = 'Đặt Hàng';
+                renderSalesReports();
+            } else {
+                currentTab = 'order';
+                viewAdmin.classList.add('hidden');
+                viewOrder.classList.remove('hidden');
+                switchText.innerText = 'Quản Lý';
+            }
+        }
+
+        function renderProducts(cat) {
+            const listEl = document.getElementById('product-list');
+            listEl.innerHTML = '';
+
+            const list = cat === 'all' ? products : products.filter(p => p.category === cat);
+
+            list.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl p-2 border border-pink-100/80 flex flex-col justify-between shadow-sm ios-active cursor-pointer relative';
+                card.onclick = () => openProductModal(p.id);
+
+                card.innerHTML = `
+                    <div>
+                        <div class="w-full h-16 ${p.bg} rounded-xl flex items-center justify-center text-3xl mb-1.5 shadow-inner">
+                            ${p.icon}
+                        </div>
+                        <div class="font-bold text-[11px] text-ios-dark leading-snug line-clamp-1 mb-0.5">${p.name}</div>
+                    </div>
+                    <div class="flex items-center justify-between mt-1 pt-1 border-t border-gray-50">
+                        <span class="font-extrabold text-ios-pink text-[11px]">15.000đ</span>
+                        <div class="w-5 h-5 rounded-full bg-ios-pinklight text-ios-pink flex items-center justify-center text-[10px] font-bold">+</div>
+                    </div>
+                `;
+                listEl.appendChild(card);
+            });
+        }
+
+        function filterCategory(cat, btn) {
+            document.querySelectorAll('.cat-btn').forEach(b => {
+                b.className = 'cat-btn bg-white text-ios-gray border border-gray-200 font-medium text-xs px-3.5 py-1.5 rounded-full whitespace-nowrap';
+            });
+            btn.className = 'cat-btn bg-ios-dark text-white font-bold text-xs px-3.5 py-1.5 rounded-full whitespace-nowrap shadow-sm';
+            renderProducts(cat);
+        }
+
+        function openProductModal(id) {
+            selectedProduct = products.find(p => p.id === id);
+            if (!selectedProduct) return;
+
+            modalQty = 1;
+            document.getElementById('modal-qty').innerText = modalQty;
+            document.getElementById('modal-product-name').innerText = selectedProduct.name;
+            document.getElementById('modal-product-price').innerText = formatVND(selectedProduct.price);
+            document.getElementById('modal-img-icon').innerText = selectedProduct.icon;
+            
+            // Gán giá chuẩn định dạng có dấu chấm (VD: 15.000)
+            document.getElementById('custom-price-input').value = formatNumberWithDots(selectedProduct.price);
+
+            const sugarBox = document.getElementById('sugar-container');
+            const iceBox = document.getElementById('ice-container');
+            const toppingBox = document.getElementById('topping-container');
+
+            if (!selectedProduct.isHasCustom) {
+                sugarBox.classList.add('hidden');
+                iceBox.classList.add('hidden');
+                toppingBox.classList.add('hidden');
+            } else {
+                sugarBox.classList.remove('hidden');
+                iceBox.classList.remove('hidden');
+                toppingBox.classList.remove('hidden');
+            }
+
+            document.querySelectorAll('input[name="topping"]').forEach(c => c.checked = false);
+            updateModalTotal();
+            document.getElementById('product-modal').classList.remove('hidden');
+        }
+
+        function closeProductModal() {
+            document.getElementById('product-modal').classList.add('hidden');
+        }
+
+        function changeModalQty(delta) {
+            modalQty += delta;
+            if (modalQty < 1) modalQty = 1;
+            document.getElementById('modal-qty').innerText = modalQty;
+            updateModalTotal();
+        }
+
+        function updateModalTotal() {
+            if (!selectedProduct) return;
+
+            let customPrice = parseFormattedNumber(document.getElementById('custom-price-input').value);
+
+            let unit = customPrice;
+            if (selectedProduct.isHasCustom) {
+                document.querySelectorAll('input[name="topping"]:checked').forEach(c => {
+                    unit += parseInt(c.getAttribute('data-price') || 0);
+                });
+            }
+            document.getElementById('modal-total-btn').innerText = formatVND(unit * modalQty);
+        }
+
+        document.querySelectorAll('input[name="topping"]').forEach(c => {
+            c.addEventListener('change', updateModalTotal);
+        });
+
+        function confirmAddToCart() {
+            if (!selectedProduct) return;
+
+            let customPrice = parseFormattedNumber(document.getElementById('custom-price-input').value);
+
+            let sugar = '100% Đường';
+            let ice = '100% Đá';
+            let toppings = [];
+            let extra = 0;
+
+            if (selectedProduct.isHasCustom) {
+                const s = document.querySelector('input[name="sugar"]:checked');
+                if (s) sugar = s.value;
+                const i = document.querySelector('input[name="ice"]:checked');
+                if (i) ice = i.value;
+
+                document.querySelectorAll('input[name="topping"]:checked').forEach(c => {
+                    toppings.push(c.value);
+                    extra += parseInt(c.getAttribute('data-price') || 0);
+                });
+            }
+
+            cart.push({
+                cartId: Date.now() + Math.random(),
+                name: selectedProduct.name,
+                icon: selectedProduct.icon,
+                unitPrice: customPrice + extra,
+                qty: modalQty,
+                sugar: sugar,
+                ice: ice,
+                toppings: toppings,
+                isHasCustom: selectedProduct.isHasCustom
+            });
+
+            updateCartBar();
+            closeProductModal();
+        }
+
+        function updateCartBar() {
+            const bar = document.getElementById('cart-bar');
+            const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+            const subtotal = cart.reduce((s, i) => s + (i.unitPrice * i.qty), 0);
+
+            document.getElementById('cart-badge').innerText = totalQty;
+            document.getElementById('cart-total-bar').innerText = formatVND(subtotal);
+
+            if (cart.length > 0) bar.classList.remove('hidden');
+            else bar.classList.add('hidden');
+        }
+
+        function openCartModal() {
+            renderCartModal();
+            document.getElementById('cart-modal').classList.remove('hidden');
+        }
+
+        function closeCartModal() {
+            document.getElementById('cart-modal').classList.add('hidden');
+        }
+
+        function renderCartModal() {
+            const listEl = document.getElementById('cart-items-list');
+            listEl.innerHTML = '';
+
+            cart.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'flex items-center justify-between bg-ios-bg p-2.5 rounded-2xl';
+                
+                let desc = item.isHasCustom ? `${item.sugar}, ${item.ice}` : 'Nguyên bản';
+                if (item.toppings.length > 0) desc += ` + ${item.toppings.join(', ')}`;
+
+                el.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl">${item.icon}</span>
+                        <div>
+                            <div class="font-bold text-ios-dark text-xs">${item.name}</div>
+                            <div class="text-[10px] text-ios-gray">${desc}</div>
+                            <div class="font-extrabold text-ios-pink text-xs mt-0.5">${formatVND(item.unitPrice)}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="changeCartQty(${item.cartId}, -1)" class="w-6 h-6 bg-white rounded-lg font-bold text-xs shadow-sm">-</button>
+                        <span class="font-bold text-xs">${item.qty}</span>
+                        <button onclick="changeCartQty(${item.cartId}, 1)" class="w-6 h-6 bg-white rounded-lg font-bold text-xs shadow-sm">+</button>
+                    </div>
+                `;
+                listEl.appendChild(el);
+            });
+
+            const subtotal = cart.reduce((s, i) => s + (i.unitPrice * i.qty), 0);
+            const ship = orderType === 'delivery' ? 10000 : 0;
+
+            document.getElementById('summary-subtotal').innerText = formatVND(subtotal);
+            document.getElementById('summary-ship').innerText = formatVND(ship);
+            document.getElementById('summary-total').innerText = formatVND(subtotal + ship);
+        }
+
+        function changeCartQty(cartId, delta) {
+            const item = cart.find(i => i.cartId === cartId);
+            if (!item) return;
+
+            item.qty += delta;
+            if (item.qty <= 0) cart = cart.filter(i => i.cartId !== cartId);
+            
+            updateCartBar();
+            if (cart.length === 0) closeCartModal();
+            else renderCartModal();
+        }
+
+        function setOrderType(type) {
+            orderType = type;
+            const btnT = document.getElementById('btn-type-takeaway');
+            const btnD = document.getElementById('btn-type-delivery');
+
+            if (type === 'takeaway') {
+                btnT.className = 'py-2 rounded-xl font-bold border border-ios-pink bg-pink-50 text-ios-pink';
+                btnD.className = 'py-2 rounded-xl font-bold border border-gray-200 text-ios-gray';
+            } else {
+                btnD.className = 'py-2 rounded-xl font-bold border border-ios-pink bg-pink-50 text-ios-pink';
+                btnT.className = 'py-2 rounded-xl font-bold border border-gray-200 text-ios-gray';
+            }
+            renderCartModal();
+        }
+
+        function completeOrder() {
+            if (cart.length === 0) return;
+
+            let custName = document.getElementById('cust-name').value.trim();
+            if (!custName) custName = 'Khách lẻ';
+
+            const phone = document.getElementById('cust-phone').value.trim();
+            const subtotal = cart.reduce((s, i) => s + (i.unitPrice * i.qty), 0);
+            const ship = orderType === 'delivery' ? 10000 : 0;
+            const total = subtotal + ship;
+            const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+
+            const newOrder = {
+                id: 'BK' + Date.now().toString().slice(-4),
+                customer: custName,
+                phone: phone,
+                items: [...cart],
+                subtotal: subtotal,
+                ship: ship,
+                total: total,
+                totalQty: totalQty,
+                orderType: orderType,
+                timestamp: new Date().toISOString()
+            };
+
+            orderHistory.unshift(newOrder);
+            localStorage.setItem('bekem_orders', JSON.stringify(orderHistory));
+
+            alert(`✓ Đã lưu đơn hàng #${newOrder.id} (${custName}) thành công!`);
+
+            cart = [];
+            document.getElementById('cust-name').value = 'Khách lẻ';
+            document.getElementById('cust-phone').value = '';
+            updateCartBar();
+            closeCartModal();
+            renderSalesReports();
+        }
+
+        function renderSalesReports() {
+            const filter = document.getElementById('sales-filter').value;
+            const now = new Date();
+
+            const filteredOrders = orderHistory.filter(o => {
+                const d = new Date(o.timestamp);
+                if (filter === 'today') {
+                    return d.getDate() === now.getDate() &&
+                           d.getMonth() === now.getMonth() &&
+                           d.getFullYear() === now.getFullYear();
+                } else if (filter === 'month') {
+                    return d.getMonth() === now.getMonth() &&
+                           d.getFullYear() === now.getFullYear();
+                } else if (filter === 'year') {
+                    return d.getFullYear() === now.getFullYear();
+                }
+                return true;
+            });
+
+            const totalRev = filteredOrders.reduce((sum, o) => sum + o.total, 0);
+            const totalOrdersCount = filteredOrders.length;
+            const totalItemsCount = filteredOrders.reduce((sum, o) => sum + o.totalQty, 0);
+
+            document.getElementById('stat-revenue').innerText = formatVND(totalRev);
+            document.getElementById('stat-orders').innerText = totalOrdersCount;
+            document.getElementById('stat-items').innerText = totalItemsCount;
+
+            const listEl = document.getElementById('order-history-list');
+            listEl.innerHTML = '';
+
+            if (filteredOrders.length === 0) {
+                listEl.innerHTML = '<div class="text-center text-xs text-ios-gray py-6">Chưa có đơn hàng nào trong khoảng thời gian này</div>';
+                return;
+            }
+
+            filteredOrders.forEach(o => {
+                const dateStr = new Date(o.timestamp).toLocaleString('vi-VN', {
+                    hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit'
+                });
+
+                const itemNames = o.items.map(i => `${i.qty}x ${i.name}`).join(', ');
+
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl p-3 shadow-sm border border-gray-100 text-xs space-y-1.5';
+                card.innerHTML = `
+                    <div class="flex justify-between font-bold text-ios-dark">
+                        <span class="text-ios-pink">#${o.id} - ${o.customer}</span>
+                        <span class="text-gray-400 font-normal text-[11px]">${dateStr}</span>
+                    </div>
+                    <div class="text-ios-gray text-[11px] line-clamp-1">${itemNames}</div>
+                    <div class="flex justify-between items-center pt-1.5 border-t border-gray-50 text-[11px]">
+                        <div class="flex items-center gap-1.5">
+                            <span class="bg-gray-100 text-gray-600 px-2 py-0.5 rounded-md font-semibold">${o.orderType === 'delivery' ? 'Giao hàng' : 'Tại quán'}</span>
+                            
+                            <button onclick="openEditOrderModal('${o.id}')" class="text-blue-500 font-semibold hover:bg-blue-50 px-1.5 py-0.5 rounded flex items-center gap-1">
+                                <i class="fa-solid fa-pen text-[10px]"></i> Sửa
+                            </button>
+                            <button onclick="openDeleteModal('${o.id}', '${o.customer}')" class="text-red-500 font-semibold hover:bg-red-50 px-1.5 py-0.5 rounded flex items-center gap-1">
+                                <i class="fa-solid fa-trash text-[10px]"></i> Xóa
+                            </button>
+                        </div>
+                        <span class="font-extrabold text-ios-dark text-sm">${formatVND(o.total)}</span>
+                    </div>
+                `;
+                listEl.appendChild(card);
+            });
+        }
+
+        function openDeleteModal(orderId, custName) {
+            orderToDeleteId = orderId;
+            document.getElementById('delete-confirm-text').innerText = `Bạn có chắc muốn xóa đơn hàng #${orderId} của "${custName}" không?`;
+            document.getElementById('confirm-delete-modal').classList.remove('hidden');
+        }
+
+        function closeDeleteModal() {
+            orderToDeleteId = null;
+            document.getElementById('confirm-delete-modal').classList.add('hidden');
+        }
+
+        function executeDeleteOrder() {
+            if (!orderToDeleteId) return;
+
+            orderHistory = orderHistory.filter(o => o.id !== orderToDeleteId);
+            localStorage.setItem('bekem_orders', JSON.stringify(orderHistory));
+
+            closeDeleteModal();
+            renderSalesReports();
+        }
+
+        function openClearAllModal() {
+            if (orderHistory.length === 0) {
+                alert('Lịch sử đơn hàng hiện đang trống!');
+                return;
+            }
+            document.getElementById('confirm-clear-all-modal').classList.remove('hidden');
+        }
+
+        function closeClearAllModal() {
+            document.getElementById('confirm-clear-all-modal').classList.add('hidden');
+        }
+
+        function executeClearAllHistory() {
+            orderHistory = [];
+            localStorage.removeItem('bekem_orders');
+            closeClearAllModal();
+            renderSalesReports();
+        }
+
+        function openEditOrderModal(orderId) {
+            const order = orderHistory.find(o => o.id === orderId);
+            if (!order) return;
+
+            orderToEditId = orderId;
+            document.getElementById('edit-order-id').innerText = '#' + orderId;
+            document.getElementById('edit-cust-name').value = order.customer;
+            document.getElementById('edit-cust-phone').value = order.phone || '';
+            document.getElementById('edit-order-total').value = formatNumberWithDots(order.total);
+
+            document.getElementById('edit-order-modal').classList.remove('hidden');
+        }
+
+        function closeEditOrderModal() {
+            orderToEditId = null;
+            document.getElementById('edit-order-modal').classList.add('hidden');
+        }
+
+        function saveEditedOrder() {
+            if (!orderToEditId) return;
+
+            const order = orderHistory.find(o => o.id === orderToEditId);
+            if (!order) return;
+
+            let newName = document.getElementById('edit-cust-name').value.trim();
+            if (!newName) newName = 'Khách lẻ';
+
+            const newPhone = document.getElementById('edit-cust-phone').value.trim();
+            const newTotal = parseFormattedNumber(document.getElementById('edit-order-total').value);
+
+            order.customer = newName;
+            order.phone = newPhone;
+            order.total = newTotal;
+
+            localStorage.setItem('bekem_orders', JSON.stringify(orderHistory));
+            closeEditOrderModal();
+            renderSalesReports();
+        }
+
+        function formatVND(num) {
+            return (num || 0).toLocaleString('vi-VN') + 'đ';
+        }
+    </script>
+</body>
+</html>
+
